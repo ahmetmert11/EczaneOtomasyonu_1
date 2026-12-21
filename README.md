@@ -1,19 +1,16 @@
-# Eczane Otomasyonu
+ Eczane Otomasyonu
 
 **C# Windows Forms** ve **Microsoft SQL Server** tabanlı, masaüstü eczane yönetim uygulamasıdır. İlaç, hasta, kategori, tedarikçi, reçete, reçete detayı ve satış kayıtlarının CRUD (Ekle / Güncelle / Sil / Listele) işlemlerini ve ana sayfa özet verilerini tek bir arayüz üzerinden yönetmek için geliştirilmiştir.
 
 ---
 
-## Kullanılan Teknolojiler
+ Kullanılan Uygulamalar
 
-- **Programlama Dili:** C#
-- **Platform:** .NET Framework 4.7.2
-- **Arayüz:** Windows Forms (WinForms) + GDI+ özel çizim (`UiTema.cs`)
-- **Veritabanı:** Microsoft SQL Server
-- **Veri Erişimi:** ADO.NET (`System.Data.SqlClient`)
-- **Geliştirme Ortamı:** Visual Studio
+- Programlama Dili: C#
+- Veritabanı: Microsoft SQL Server
+- Geliştirme Ortamı: Visual Studio
 
----
+
 
 ## Proje Yapısı
 
@@ -34,9 +31,9 @@ EczaneOtomasyonu_1/
     ├── FrmReceteler.cs / .Designer.cs
     ├── FrmReceteDetaylari.cs / .Designer.cs
     └── FrmSatislar.cs / .Designer.cs
-```
 
----
+
+
 
 ## Özellikler ve Modüller
 
@@ -53,9 +50,9 @@ EczaneOtomasyonu_1/
 
 ---
 
-## Veritabanı Yapısı
+Veritabanı 
 
-Aşağıdaki tablolar ve sütun adları proje kodlarındaki SQL sorgularından alınmıştır:
+Aşağıdaki tablolar ve sütun adları proje kodlarındaki SQL sorgularından yapılmıştır:
 
 ### `Hastalar` (`FrmHastalar.cs`, `Form1.cs`)
 - `HastaID` *(birincil anahtar)*
@@ -70,7 +67,6 @@ Aşağıdaki tablolar ve sütun adları proje kodlarındaki SQL sorgularından a
 - `Fiyat`
 - `Stok`
 
-> Not: `FrmIlaclar.cs` içinde listeleme sorgusu `SELECT * FROM Ilaclar ORDER BY 1 DESC` olarak yazılmıştır; hücre seçimi (`Dgv_CellClick`) sütun adlarıyla (`IlacID`, `IlacAdi`, `Fiyat`, `Stok`) yapılır.
 
 ### `Kategoriler` (`FrmKategoriler.cs`)
 - `KategoriID` *(birincil anahtar)*
