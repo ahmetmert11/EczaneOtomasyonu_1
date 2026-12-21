@@ -30,12 +30,12 @@
         {
             this.pnlMenu = new System.Windows.Forms.Panel();
             this.btnReceteDetaylari = new System.Windows.Forms.Button();
-            this.btnkategori = new System.Windows.Forms.Button();
-            this.btnSatislar = new System.Windows.Forms.Button();
-            this.btnTedarikciler = new System.Windows.Forms.Button();
-            this.btnReceteler = new System.Windows.Forms.Button();
             this.btnHastalar = new System.Windows.Forms.Button();
+            this.btnReceteler = new System.Windows.Forms.Button();
             this.btnIlaclar = new System.Windows.Forms.Button();
+            this.btnkategori = new System.Windows.Forms.Button();
+            this.btnTedarikciler = new System.Windows.Forms.Button();
+            this.btnSatislar = new System.Windows.Forms.Button();
             this.btnAnaSayfa = new System.Windows.Forms.Button();
             this.lblBaslik = new System.Windows.Forms.Label();
             this.pnlIcerik = new System.Windows.Forms.Panel();
@@ -216,7 +216,6 @@
             this.btnAnaSayfa.Text = "Ana Sayfa";
             this.btnAnaSayfa.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAnaSayfa.UseVisualStyleBackColor = false;
-
             this.btnAnaSayfa.Click += new System.EventHandler(this.btnAnaSayfa_Click);
             // 
             // lblBaslik
@@ -229,7 +228,7 @@
             this.lblBaslik.Name = "lblBaslik";
             this.lblBaslik.Size = new System.Drawing.Size(230, 90);
             this.lblBaslik.TabIndex = 1;
-            this.lblBaslik.Text = "Eczane\r\nOtomasyonu";
+            this.lblBaslik.Text = "Sofular\r\nEczanesi";
             this.lblBaslik.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // pnlIcerik
@@ -369,7 +368,7 @@
             this.lblSayfaBaslik.Name = "lblSayfaBaslik";
             this.lblSayfaBaslik.Size = new System.Drawing.Size(520, 44);
             this.lblSayfaBaslik.TabIndex = 0;
-            this.lblSayfaBaslik.Text = "Eczane Otomasyonu";
+            this.lblSayfaBaslik.Text = "Sofular Eczanesi";
             this.lblSayfaBaslik.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblSayfaBaslik.Click += new System.EventHandler(this.lblSayfaBaslik_Click);
             // 
@@ -384,7 +383,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Name = "FrmAnaSayfa";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Eczane Otomasyonu";
+            this.Text = "Sofular Eczanesi";
             this.pnlMenu.ResumeLayout(false);
             this.pnlIcerik.ResumeLayout(false);
             this.pnlSatisKart.ResumeLayout(false);

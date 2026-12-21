@@ -9,35 +9,35 @@ namespace EczaneOtomasyonu_1
 {
     public static class UiTema
     {
-        // Referans görsel renk paleti
-        public static readonly Color SidebarBg = Color.FromArgb(18, 43, 81);            // #122B51
-        public static readonly Color SidebarHover = Color.FromArgb(30, 58, 106);        // #1E3A6A
-        public static readonly Color SidebarActiveStart = Color.FromArgb(37, 109, 235); // #256DEB
-        public static readonly Color SidebarActiveEnd = Color.FromArgb(26, 86, 219);    // #1A56DB
-        public static readonly Color SidebarText = Color.FromArgb(226, 232, 240);       // #E2E8F0
+        // Tema renk paleti
+        public static readonly Color SidebarBg = Color.FromArgb(18, 43, 81);
+        public static readonly Color SidebarHover = Color.FromArgb(30, 58, 106);
+        public static readonly Color SidebarActiveStart = Color.FromArgb(37, 109, 235);
+        public static readonly Color SidebarActiveEnd = Color.FromArgb(26, 86, 219);
+        public static readonly Color SidebarText = Color.FromArgb(226, 232, 240);
         public static readonly Color SidebarMutedText = Color.FromArgb(180, 198, 224);
 
-        public static readonly Color PageBg = Color.FromArgb(243, 246, 250);            // #F3F6FA
+        public static readonly Color PageBg = Color.FromArgb(243, 246, 250);
         public static readonly Color CardBg = Color.White;
-        public static readonly Color CardBorder = Color.FromArgb(226, 232, 240);        // #E2E8F0
+        public static readonly Color CardBorder = Color.FromArgb(226, 232, 240);
         public static readonly Color CardShadow = Color.FromArgb(16, 15, 38, 76);
 
-        public static readonly Color TitleText = Color.FromArgb(15, 38, 76);            // #0F264C
-        public static readonly Color BodyText = Color.FromArgb(30, 41, 59);             // #1E293B
-        public static readonly Color MutedText = Color.FromArgb(100, 116, 139);         // #64748B
-        public static readonly Color SubtleText = Color.FromArgb(148, 163, 184);        // #94A3B8
-        public static readonly Color InputBorder = Color.FromArgb(203, 213, 225);       // #CBD5E1
+        public static readonly Color TitleText = Color.FromArgb(15, 38, 76);
+        public static readonly Color BodyText = Color.FromArgb(30, 41, 59);
+        public static readonly Color MutedText = Color.FromArgb(100, 116, 139);
+        public static readonly Color SubtleText = Color.FromArgb(148, 163, 184);
+        public static readonly Color InputBorder = Color.FromArgb(203, 213, 225);
         public static readonly Color InputBg = Color.White;
 
-        // DataGridView renkleri (yüksek kontrast)
-        public static readonly Color GridHeaderBg = Color.FromArgb(241, 245, 249);      // #F1F5F9
-        public static readonly Color GridHeaderText = Color.FromArgb(51, 65, 85);       // #334155
+        // DataGridView renkleri
+        public static readonly Color GridHeaderBg = Color.FromArgb(241, 245, 249);
+        public static readonly Color GridHeaderText = Color.FromArgb(51, 65, 85);
         public static readonly Color GridRowBg = Color.White;
-        public static readonly Color GridAltRowBg = Color.FromArgb(248, 250, 252);      // #F8FAFC
-        public static readonly Color GridRowText = Color.FromArgb(30, 41, 59);          // #1E293B
-        public static readonly Color GridLine = Color.FromArgb(232, 238, 245);          // #E8EEF5
-        public static readonly Color GridSelectBg = Color.FromArgb(219, 234, 254);      // #DBEAFE
-        public static readonly Color GridSelectText = Color.FromArgb(15, 38, 76);       // #0F264C
+        public static readonly Color GridAltRowBg = Color.FromArgb(248, 250, 252);
+        public static readonly Color GridRowText = Color.FromArgb(30, 41, 59);
+        public static readonly Color GridLine = Color.FromArgb(232, 238, 245);
+        public static readonly Color GridSelectBg = Color.FromArgb(219, 234, 254);
+        public static readonly Color GridSelectText = Color.FromArgb(15, 38, 76);
 
         // KPI kart temaları
         public static readonly Color KpiBlueStart = Color.FromArgb(247, 250, 255);
@@ -59,10 +59,10 @@ namespace EczaneOtomasyonu_1
         public static readonly Color KpiGreenAccent = Color.FromArgb(16, 185, 129);
 
         // CRUD buton renkleri
-        public static readonly Color BtnEkle = Color.FromArgb(16, 185, 129);            // #10B981
-        public static readonly Color BtnGuncelle = Color.FromArgb(37, 99, 235);         // #2563EB
-        public static readonly Color BtnSil = Color.FromArgb(239, 68, 68);              // #EF4444
-        public static readonly Color BtnTemizle = Color.FromArgb(100, 116, 139);        // #64748B
+        public static readonly Color BtnEkle = Color.FromArgb(16, 185, 129);
+        public static readonly Color BtnGuncelle = Color.FromArgb(37, 99, 235);
+        public static readonly Color BtnSil = Color.FromArgb(239, 68, 68);
+        public static readonly Color BtnTemizle = Color.FromArgb(100, 116, 139);
 
         // Durum rozeti renkleri
         public static readonly Color ActiveBadgeBg = Color.FromArgb(230, 250, 243);
@@ -152,7 +152,6 @@ namespace EczaneOtomasyonu_1
                 Graphics g = e.Graphics;
                 KartCiz(g, pnl.Width, pnl.Height, bgStart, bgEnd, borderColor, 12f);
 
-                // Sol üst yuvarlak ikon rozeti
                 RectangleF circleRect = new RectangleF(20f, 18f, 44f, 44f);
                 using (SolidBrush cb = new SolidBrush(Color.FromArgb(180, iconCircleColor)))
                 {
@@ -163,23 +162,19 @@ namespace EczaneOtomasyonu_1
                     g.FillEllipse(inner, 23f, 21f, 38f, 38f);
                 }
 
-                // İkon çizimi (sol üst daire)
                 if (iconTipi == "ilac")
                 {
                     IlacIkonuCiz(g, 33f, 31f, 18f, Color.White, 2f);
-                    // Sağ alt dekoratif ikon
                     IlacIkonuCiz(g, pnl.Width - 68f, pnl.Height - 62f, 44f, Color.FromArgb(175, 206, 252), 2.5f);
                 }
                 else if (iconTipi == "hasta")
                 {
                     KullaniciIkonuCiz(g, 33f, 30f, 18f, Color.White);
-                    // Sağ alt dekoratif grup ikonu
                     GrupIkonuCiz(g, pnl.Width - 78f, pnl.Height - 62f, 54f, Color.FromArgb(148, 224, 222));
                 }
                 else if (iconTipi == "satis")
                 {
                     SepetIkonuCiz(g, 31f, 30f, 20f, Color.FromArgb(16, 185, 129), 2f);
-                    // Sağ alt dekoratif grafik ikonu
                     GrafikIkonuCiz(g, pnl.Width - 68f, pnl.Height - 64f, 44f, Color.FromArgb(16, 185, 129));
                 }
             };
@@ -212,7 +207,6 @@ namespace EczaneOtomasyonu_1
                 g.FillPath(b, vBar);
             }
 
-            // Ortada beyaz havan (eczane sembolü)
             float cx = x + size / 2f;
             float cy = y + size / 2f;
             using (SolidBrush wb = new SolidBrush(Color.White))
@@ -220,12 +214,9 @@ namespace EczaneOtomasyonu_1
             {
                 wp.StartCap = LineCap.Round;
                 wp.EndCap = LineCap.Round;
-                // Havan tokmağı
                 g.DrawLine(wp, cx + 1f, cy - 1f, cx + size * 0.16f, cy - size * 0.18f);
-                // Havan kasesi
                 RectangleF bowl = new RectangleF(cx - size * 0.18f, cy - size * 0.04f, size * 0.36f, size * 0.24f);
                 g.FillPie(wb, bowl.X, bowl.Y - bowl.Height * 0.45f, bowl.Width, bowl.Height * 1.4f, 0, 180);
-                // Taban çizgisi
                 g.DrawLine(wp, cx - size * 0.10f, cy + size * 0.21f, cx + size * 0.10f, cy + size * 0.21f);
             }
         }
@@ -327,13 +318,10 @@ namespace EczaneOtomasyonu_1
             using (SolidBrush soft = new SolidBrush(Color.FromArgb(170, c)))
             using (SolidBrush main = new SolidBrush(c))
             {
-                // Sol küçük kullanıcı
                 g.FillEllipse(soft, x + s * 0.05f, y + s * 0.26f, s * 0.24f, s * 0.28f);
                 g.FillPie(soft, x - s * 0.02f, y + s * 0.56f, s * 0.38f, s * 0.46f, 180, 180);
-                // Sağ küçük kullanıcı
                 g.FillEllipse(soft, x + s * 0.70f, y + s * 0.26f, s * 0.24f, s * 0.28f);
                 g.FillPie(soft, x + s * 0.63f, y + s * 0.56f, s * 0.38f, s * 0.46f, 180, 180);
-                // Orta ana kullanıcı
                 g.FillEllipse(main, x + s * 0.33f, y + s * 0.12f, s * 0.34f, s * 0.38f);
                 g.FillPie(main, x + s * 0.20f, y + s * 0.52f, s * 0.60f, s * 0.62f, 180, 180);
             }

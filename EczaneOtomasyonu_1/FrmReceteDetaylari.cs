@@ -133,17 +133,35 @@ namespace EczaneOtomasyonu_1
         {
             if (seciliId == 0) return;
             if (MessageBox.Show("Seçili reçete detayı silinsin mi?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            using (SqlConnection conn = Baglanti.BaglantiGetir())
+            try
             {
-                conn.Open();
-                using (SqlCommand cmd = new SqlCommand("DELETE FROM ReceteDetaylari WHERE DetayID=@id", conn))
+                using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
-                    cmd.Parameters.AddWithValue("@id", seciliId);
-                    cmd.ExecuteNonQuery();
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand("DELETE FROM ReceteDetaylari WHERE DetayID=@id", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                Temizle();
+                Listele();
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 547)
+                {
+                    MessageBox.Show(
+                        "Bu reçete detayı başka bir tabloyla ilişkili olduğu için silinemez.",
+                        "Silme Engellendi",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show("Reçete detayı silinirken veritabanı hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
-            Temizle();
-            Listele();
         }
 
         private void Temizle()

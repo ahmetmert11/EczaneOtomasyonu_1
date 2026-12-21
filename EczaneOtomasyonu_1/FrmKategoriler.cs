@@ -126,17 +126,35 @@ namespace EczaneOtomasyonu_1
         {
             if (seciliId == 0) return;
             if (MessageBox.Show("Seçili kategori silinsin mi?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            using (SqlConnection conn = Baglanti.BaglantiGetir())
+            try
             {
-                conn.Open();
-                using (SqlCommand cmd = new SqlCommand("DELETE FROM Kategoriler WHERE KategoriID=@id", conn))
+                using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
-                    cmd.Parameters.AddWithValue("@id", seciliId);
-                    cmd.ExecuteNonQuery();
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Kategoriler WHERE KategoriID=@id", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                Temizle();
+                Listele();
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 547)
+                {
+                    MessageBox.Show(
+                        "Bu kategoriye bağlı ilaç kayıtları bulunduğu için silinemez.",
+                        "Silme Engellendi",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show("Kategori silinirken veritabanı hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
-            Temizle();
-            Listele();
         }
 
         private void Temizle()

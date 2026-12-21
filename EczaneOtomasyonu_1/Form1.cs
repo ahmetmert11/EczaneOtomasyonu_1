@@ -38,7 +38,6 @@ namespace EczaneOtomasyonu_1
             UiTema.DoubleBufferAc(pnlMenu);
             UiTema.DoubleBufferAc(pnlIcerik);
 
-            // Sol menü logo alanı (vektörel artı + havan simgesi)
             lblBaslik.Text = "";
             lblBaslik.Paint += (s, e) =>
             {
@@ -49,12 +48,11 @@ namespace EczaneOtomasyonu_1
                 using (Font f = new Font("Segoe UI", 12.5f, FontStyle.Bold))
                 using (SolidBrush b = new SolidBrush(Color.White))
                 {
-                    g.DrawString("Eczane", f, b, 74f, 22f);
-                    g.DrawString("Otomasyonu", f, b, 74f, 43f);
+                    g.DrawString("Sofular", f, b, 74f, 22f);
+                    g.DrawString("Eczanesi", f, b, 74f, 43f);
                 }
             };
 
-            // Sol menü buton stilleri
             _aktifMenuButonu = btnAnaSayfa;
             MenuButonunuBagla(btnAnaSayfa, "Ana Sayfa", "home");
             MenuButonunuBagla(btnIlaclar, "İlaçlar", "pill");
@@ -65,7 +63,6 @@ namespace EczaneOtomasyonu_1
             MenuButonunuBagla(btnkategori, "Kategoriler", "grid");
             MenuButonunuBagla(btnReceteDetaylari, "Reçete Detayları", "file");
 
-            // Üst başlık sağ taraf: Tarih ve Sistem Aktif rozeti
             Panel pnlTarih = new Panel
             {
                 Location = new Point(718, 22),
@@ -118,12 +115,10 @@ namespace EczaneOtomasyonu_1
             };
             pnlIcerik.Controls.Add(pnlDurum);
 
-            // 3 KPI kartı
             UiTema.KpiKartUygula(pnlIlacKart, UiTema.KpiBlueStart, UiTema.KpiBlueEnd, UiTema.KpiBlueBorder, UiTema.KpiBlueIconBg, "ilac");
             UiTema.KpiKartUygula(pnlHastaKart, UiTema.KpiTealStart, UiTema.KpiTealEnd, UiTema.KpiTealBorder, UiTema.KpiTealIconBg, "hasta");
             UiTema.KpiKartUygula(pnlSatisKart, UiTema.KpiGreenStart, UiTema.KpiGreenEnd, UiTema.KpiGreenBorder, UiTema.KpiGreenIconBg, "satis");
 
-            // Alt özet kartları
             Panel pnlKritikStok = OzetKartOlustur(
                 28, 244, 1075, 200,
                 "Kritik Stoktaki İlaçlar", "warning", UiTema.WarningAccent,
@@ -215,19 +210,16 @@ namespace EczaneOtomasyonu_1
                 {
                     conn.Open();
 
-                    // 1. Toplam İlaç
                     using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Ilaclar", conn))
                     {
                         lblIlacBaslik.Text = cmd.ExecuteScalar().ToString();
                     }
 
-                    // 2. Toplam Hasta
                     using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Hastalar", conn))
                     {
                         lblHastaBaslik.Text = cmd.ExecuteScalar().ToString();
                     }
 
-                    // 3. Bugünkü Satış
                     using (SqlCommand cmd = new SqlCommand(
                         "SELECT ISNULL(SUM(ToplamTutar), 0) FROM Satislar WHERE CAST(SatisTarihi AS DATE) = CAST(GETDATE() AS DATE)", conn))
                     {
@@ -235,13 +227,12 @@ namespace EczaneOtomasyonu_1
                         lblSatisBaslik.Text = bugunSatis.ToString("N2") + " TL";
                     }
 
-                    // 4. Kritik Stoktaki İlaçlar
                     if (_dgvKritikStok != null)
                     {
                         try
                         {
                             using (SqlDataAdapter da = new SqlDataAdapter(
-                                "SELECT TOP 5 IlacAdi AS [İlaç Adı], Fiyat AS [Fiyat (TL)], Stok AS [Mevcut Stok] FROM Ilaclar WHERE Stok <= 20 ORDER BY Stok ASC", conn))
+                                "SELECT TOP 5 IlacAdi AS [İlaç Adı], Fiyat AS [Fiyat (TL)], StokAdedi AS [Mevcut Stok] FROM Ilaclar WHERE StokAdedi <= 20 ORDER BY StokAdedi ASC", conn))
                             {
                                 DataTable dt = new DataTable();
                                 da.Fill(dt);
@@ -254,7 +245,6 @@ namespace EczaneOtomasyonu_1
                         }
                     }
 
-                    // 5. Son Satışlar
                     if (_dgvSonSatislar != null)
                     {
                         try
