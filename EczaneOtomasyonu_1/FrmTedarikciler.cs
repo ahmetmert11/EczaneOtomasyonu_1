@@ -1,0 +1,174 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EczaneOtomasyonu_1
+{
+    public partial class FrmTedarikciler : Form
+    {
+        private DataGridView dgv;
+        private TextBox txtFirmaAdi, txtTelefon, txtAdres;
+        private CheckBox chkAktif;
+        private int seciliId = 0;
+
+        public FrmTedarikciler()
+        {
+            InitializeComponent();
+            ArayuzuKur();
+            Listele();
+        }
+
+        private void ArayuzuKur()
+        {
+            Text = "Tedarikçiler";
+            UiTema.DoubleBufferAc(this);
+            UiTema.AltFormBaslikKur(
+                this,
+                "Tedarikçiler Yönetimi",
+                "",
+                "truck", UiTema.KpiBlueAccent, UiTema.KpiBlueEnd);
+
+            Panel pnlForm = UiTema.AltFormKartOlustur(this, 88, 146);
+
+            pnlForm.Controls.Add(EtiketOlustur("Firma Adı", 22, 18));
+            txtFirmaAdi = KutuOlustur(22, 42, 220);
+
+            pnlForm.Controls.Add(EtiketOlustur("Telefon", 258, 18));
+            txtTelefon = KutuOlustur(258, 42, 160);
+
+            pnlForm.Controls.Add(EtiketOlustur("Adres", 434, 18));
+            txtAdres = KutuOlustur(434, 42, 215);
+
+            chkAktif = new CheckBox
+            {
+                Text = "Aktif",
+                Checked = true,
+                Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
+                ForeColor = UiTema.BodyText,
+                BackColor = Color.White,
+                Location = new Point(665, 45),
+                AutoSize = true
+            };
+
+            Button btnEkle = ButonOlustur("Ekle", 22, 90, UiTema.BtnEkle, (s, e) => Ekle());
+            Button btnGuncelle = ButonOlustur("Güncelle", 132, 90, UiTema.BtnGuncelle, (s, e) => Guncelle());
+            Button btnSil = ButonOlustur("Sil", 242, 90, UiTema.BtnSil, (s, e) => Sil());
+            Button btnTemizle = ButonOlustur("Temizle", 352, 90, UiTema.BtnTemizle, (s, e) => Temizle());
+
+            pnlForm.Controls.AddRange(new Control[]
+            {
+                txtFirmaAdi, txtTelefon, txtAdres, chkAktif,
+                btnEkle, btnGuncelle, btnSil, btnTemizle
+            });
+
+            dgv = new DataGridView();
+            dgv.CellClick += Dgv_CellClick;
+            Panel pnlGrid = UiTema.AltFormGridKartiOlustur(this, dgv, 250);
+
+            Controls.AddRange(new Control[] { pnlForm, pnlGrid });
+        }
+
+        private Label EtiketOlustur(string text, int x, int y) => UiTema.AltFormEtiket(text, x, y);
+
+        private TextBox KutuOlustur(int x, int y, int genislik) => UiTema.AltFormTextBox(x, y, genislik);
+
+        private Button ButonOlustur(string text, int x, int y, Color renk, EventHandler tiklama) =>
+            UiTema.YuvarlakButonOlustur(text, x, y, 100, 36, renk, tiklama);
+
+        private void Listele()
+        {
+            using (SqlConnection conn = Baglanti.BaglantiGetir())
+            {
+                SqlDataAdapter da = new SqlDataAdapter(
+                    "SELECT TedarikciID, FirmaAdi, Telefon, Adres, AktifMi FROM Tedarikciler ORDER BY TedarikciID DESC", conn);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgv.DataSource = dt;
+            }
+        }
+
+        private void Dgv_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            DataGridViewRow row = dgv.Rows[e.RowIndex];
+            if (dgv.Columns.Contains("TedarikciID") && row.Cells["TedarikciID"].Value != null && row.Cells["TedarikciID"].Value != DBNull.Value)
+                seciliId = Convert.ToInt32(row.Cells["TedarikciID"].Value);
+            else
+                seciliId = 0;
+
+            txtFirmaAdi.Text = dgv.Columns.Contains("FirmaAdi") ? row.Cells["FirmaAdi"].Value?.ToString() ?? "" : "";
+            txtTelefon.Text = dgv.Columns.Contains("Telefon") ? row.Cells["Telefon"].Value?.ToString() ?? "" : "";
+            txtAdres.Text = dgv.Columns.Contains("Adres") ? row.Cells["Adres"].Value?.ToString() ?? "" : "";
+            chkAktif.Checked = dgv.Columns.Contains("AktifMi") && row.Cells["AktifMi"].Value != null && row.Cells["AktifMi"].Value != DBNull.Value && Convert.ToBoolean(row.Cells["AktifMi"].Value);
+        }
+
+        private void Ekle()
+        {
+            if (string.IsNullOrWhiteSpace(txtFirmaAdi.Text)) return;
+            using (SqlConnection conn = Baglanti.BaglantiGetir())
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(
+                    "INSERT INTO Tedarikciler (FirmaAdi, Telefon, Adres, AktifMi) VALUES (@ad, @tel, @adres, @aktif)", conn))
+                {
+                    cmd.Parameters.AddWithValue("@ad", txtFirmaAdi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@tel", txtTelefon.Text.Trim());
+                    cmd.Parameters.AddWithValue("@adres", txtAdres.Text.Trim());
+                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            Temizle();
+            Listele();
+        }
+
+        private void Guncelle()
+        {
+            if (seciliId == 0 || string.IsNullOrWhiteSpace(txtFirmaAdi.Text)) return;
+            using (SqlConnection conn = Baglanti.BaglantiGetir())
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(
+                    "UPDATE Tedarikciler SET FirmaAdi=@ad, Telefon=@tel, Adres=@adres, AktifMi=@aktif WHERE TedarikciID=@id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@ad", txtFirmaAdi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@tel", txtTelefon.Text.Trim());
+                    cmd.Parameters.AddWithValue("@adres", txtAdres.Text.Trim());
+                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
+                    cmd.Parameters.AddWithValue("@id", seciliId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            Temizle();
+            Listele();
+        }
+
+        private void Sil()
+        {
+            if (seciliId == 0) return;
+            if (MessageBox.Show("Seçili tedarikçi silinsin mi?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            using (SqlConnection conn = Baglanti.BaglantiGetir())
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("DELETE FROM Tedarikciler WHERE TedarikciID=@id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", seciliId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            Temizle();
+            Listele();
+        }
+
+        private void Temizle()
+        {
+            seciliId = 0;
+            txtFirmaAdi.Clear();
+            txtTelefon.Clear();
+            txtAdres.Clear();
+            chkAktif.Checked = true;
+        }
+    }
+}
