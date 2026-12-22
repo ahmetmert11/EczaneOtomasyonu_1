@@ -14,6 +14,7 @@ namespace EczaneOtomasyonu_1
         private ComboBox cmbKategori, cmbTedarikci;
         private DateTimePicker dtpSonKullanmaTarihi;
         private int seciliId = 0;
+        private bool seciliReceteliMi = true;
 
         public FrmIlaclar()
         {
@@ -108,10 +109,18 @@ namespace EczaneOtomasyonu_1
                     conn.Open();
 
                     DataTable dtKategori = new DataTable();
-                    using (SqlDataAdapter da = new SqlDataAdapter(
-                        "SELECT KategoriID, KategoriAdi FROM Kategoriler ORDER BY KategoriAdi", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_KategoriListele", conn))
                     {
-                        da.Fill(dtKategori);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dtKategori);
+                        }
+                    }
+                    if (dtKategori.Columns.Contains("KategoriAdi"))
+                    {
+                        dtKategori.DefaultView.Sort = "KategoriAdi ASC";
+                        dtKategori = dtKategori.DefaultView.ToTable();
                     }
                     DataRow bosKategori = dtKategori.NewRow();
                     bosKategori["KategoriID"] = DBNull.Value;
@@ -122,10 +131,18 @@ namespace EczaneOtomasyonu_1
                     cmbKategori.DataSource = dtKategori;
 
                     DataTable dtTedarikci = new DataTable();
-                    using (SqlDataAdapter da = new SqlDataAdapter(
-                        "SELECT TedarikciID, FirmaAdi FROM Tedarikciler ORDER BY FirmaAdi", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_TedarikciListele", conn))
                     {
-                        da.Fill(dtTedarikci);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dtTedarikci);
+                        }
+                    }
+                    if (dtTedarikci.Columns.Contains("FirmaAdi"))
+                    {
+                        dtTedarikci.DefaultView.Sort = "FirmaAdi ASC";
+                        dtTedarikci = dtTedarikci.DefaultView.ToTable();
                     }
                     DataRow bosTedarikci = dtTedarikci.NewRow();
                     bosTedarikci["TedarikciID"] = DBNull.Value;
@@ -145,11 +162,17 @@ namespace EczaneOtomasyonu_1
         private void Listele()
         {
             using (SqlConnection conn = Baglanti.BaglantiGetir())
+            using (SqlCommand cmd = new SqlCommand("sp_IlacListele", conn))
             {
-                SqlDataAdapter da = new SqlDataAdapter("SELECT * FROM Ilaclar ORDER BY 1 DESC", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgv.DataSource = dt;
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    if (dt.Columns.Contains("IlacId"))
+                        dt.DefaultView.Sort = "IlacId DESC";
+                    dgv.DataSource = dt;
+                }
             }
         }
 
@@ -191,6 +214,9 @@ namespace EczaneOtomasyonu_1
             txtStok.Text = dgv.Columns.Contains("StokAdedi") ? row.Cells["StokAdedi"].Value?.ToString() ?? "" : "";
             if (dgv.Columns.Contains("SonKullanmaTarihi") && row.Cells["SonKullanmaTarihi"].Value != null && row.Cells["SonKullanmaTarihi"].Value != DBNull.Value)
                 dtpSonKullanmaTarihi.Value = Convert.ToDateTime(row.Cells["SonKullanmaTarihi"].Value);
+            seciliReceteliMi = dgv.Columns.Contains("ReceteliMi") && row.Cells["ReceteliMi"].Value != null && row.Cells["ReceteliMi"].Value != DBNull.Value
+                ? Convert.ToBoolean(row.Cells["ReceteliMi"].Value)
+                : true;
         }
 
         private bool GirdileriDogrula(out decimal fiyat, out int stok)
@@ -246,15 +272,16 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(
-                        "INSERT INTO Ilaclar (IlacAdi, KategoriID, TedarikciID, Fiyat, StokAdedi, SonKullanmaTarihi) VALUES (@ad, @kategori, @tedarikci, @fiyat, @stok, @skt)", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_IlacEkle", conn))
                     {
-                        cmd.Parameters.AddWithValue("@ad", txtIlacAdi.Text.Trim());
-                        cmd.Parameters.AddWithValue("@kategori", cmbKategori.SelectedValue);
-                        cmd.Parameters.AddWithValue("@tedarikci", cmbTedarikci.SelectedValue);
-                        cmd.Parameters.AddWithValue("@fiyat", fiyat);
-                        cmd.Parameters.AddWithValue("@stok", stok);
-                        cmd.Parameters.AddWithValue("@skt", dtpSonKullanmaTarihi.Value.Date);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@IlacAdi", txtIlacAdi.Text.Trim());
+                        cmd.Parameters.AddWithValue("@KategoriID", cmbKategori.SelectedValue);
+                        cmd.Parameters.AddWithValue("@TedarikciID", cmbTedarikci.SelectedValue);
+                        cmd.Parameters.AddWithValue("@Fiyat", fiyat);
+                        cmd.Parameters.AddWithValue("@StokAdedi", stok);
+                        cmd.Parameters.AddWithValue("@ReceteliMi", true);
+                        cmd.Parameters.AddWithValue("@SonKullanmaTarihi", dtpSonKullanmaTarihi.Value.Date);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -276,16 +303,17 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(
-                        "UPDATE Ilaclar SET IlacAdi=@ad, KategoriID=@kategori, TedarikciID=@tedarikci, Fiyat=@fiyat, StokAdedi=@stok, SonKullanmaTarihi=@skt WHERE IlacID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_IlacGuncelle", conn))
                     {
-                        cmd.Parameters.AddWithValue("@ad", txtIlacAdi.Text.Trim());
-                        cmd.Parameters.AddWithValue("@kategori", cmbKategori.SelectedValue);
-                        cmd.Parameters.AddWithValue("@tedarikci", cmbTedarikci.SelectedValue);
-                        cmd.Parameters.AddWithValue("@fiyat", fiyat);
-                        cmd.Parameters.AddWithValue("@stok", stok);
-                        cmd.Parameters.AddWithValue("@skt", dtpSonKullanmaTarihi.Value.Date);
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@IlacId", seciliId);
+                        cmd.Parameters.AddWithValue("@IlacAdi", txtIlacAdi.Text.Trim());
+                        cmd.Parameters.AddWithValue("@KategoriID", cmbKategori.SelectedValue);
+                        cmd.Parameters.AddWithValue("@TedarikciID", cmbTedarikci.SelectedValue);
+                        cmd.Parameters.AddWithValue("@Fiyat", fiyat);
+                        cmd.Parameters.AddWithValue("@StokAdedi", stok);
+                        cmd.Parameters.AddWithValue("@ReceteliMi", seciliReceteliMi);
+                        cmd.Parameters.AddWithValue("@SonKullanmaTarihi", dtpSonKullanmaTarihi.Value.Date);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -307,9 +335,10 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Ilaclar WHERE IlacID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_IlacSil", conn))
                     {
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@IlacId", seciliId);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -336,6 +365,7 @@ namespace EczaneOtomasyonu_1
         private void Temizle()
         {
             seciliId = 0;
+            seciliReceteliMi = true;
             txtIlacAdi.Clear();
             if (cmbKategori.Items.Count > 0) cmbKategori.SelectedIndex = 0;
             if (cmbTedarikci.Items.Count > 0) cmbTedarikci.SelectedIndex = 0;

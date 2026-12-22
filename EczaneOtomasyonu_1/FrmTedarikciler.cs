@@ -80,12 +80,17 @@ namespace EczaneOtomasyonu_1
         private void Listele()
         {
             using (SqlConnection conn = Baglanti.BaglantiGetir())
+            using (SqlCommand cmd = new SqlCommand("sp_TedarikciListele", conn))
             {
-                SqlDataAdapter da = new SqlDataAdapter(
-                    "SELECT TedarikciID, FirmaAdi, Telefon, Adres, AktifMi FROM Tedarikciler ORDER BY TedarikciID DESC", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgv.DataSource = dt;
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    if (dt.Columns.Contains("TedarikciID"))
+                        dt.DefaultView.Sort = "TedarikciID DESC";
+                    dgv.DataSource = dt;
+                }
             }
         }
 
@@ -110,13 +115,14 @@ namespace EczaneOtomasyonu_1
             using (SqlConnection conn = Baglanti.BaglantiGetir())
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand(
-                    "INSERT INTO Tedarikciler (FirmaAdi, Telefon, Adres, AktifMi) VALUES (@ad, @tel, @adres, @aktif)", conn))
+                using (SqlCommand cmd = new SqlCommand("sp_TedarikciEkle", conn))
                 {
-                    cmd.Parameters.AddWithValue("@ad", txtFirmaAdi.Text.Trim());
-                    cmd.Parameters.AddWithValue("@tel", txtTelefon.Text.Trim());
-                    cmd.Parameters.AddWithValue("@adres", txtAdres.Text.Trim());
-                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    string telefon = txtTelefon.Text.Trim();
+                    string adres = txtAdres.Text.Trim();
+                    cmd.Parameters.AddWithValue("@FirmaAdi", txtFirmaAdi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@Telefon", string.IsNullOrEmpty(telefon) ? (object)DBNull.Value : telefon);
+                    cmd.Parameters.AddWithValue("@Adres", string.IsNullOrEmpty(adres) ? (object)DBNull.Value : adres);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -130,19 +136,25 @@ namespace EczaneOtomasyonu_1
             using (SqlConnection conn = Baglanti.BaglantiGetir())
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand(
-                    "UPDATE Tedarikciler SET FirmaAdi=@ad, Telefon=@tel, Adres=@adres, AktifMi=@aktif WHERE TedarikciID=@id", conn))
+                using (SqlCommand cmd = new SqlCommand("sp_TedarikciGuncelle", conn))
                 {
-                    cmd.Parameters.AddWithValue("@ad", txtFirmaAdi.Text.Trim());
-                    cmd.Parameters.AddWithValue("@tel", txtTelefon.Text.Trim());
-                    cmd.Parameters.AddWithValue("@adres", txtAdres.Text.Trim());
-                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
-                    cmd.Parameters.AddWithValue("@id", seciliId);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    string telefon = txtTelefon.Text.Trim();
+                    string adres = txtAdres.Text.Trim();
+                    cmd.Parameters.AddWithValue("@TedarikciID", seciliId);
+                    cmd.Parameters.AddWithValue("@FirmaAdi", txtFirmaAdi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@Telefon", string.IsNullOrEmpty(telefon) ? (object)DBNull.Value : telefon);
+                    cmd.Parameters.AddWithValue("@Adres", string.IsNullOrEmpty(adres) ? (object)DBNull.Value : adres);
                     cmd.ExecuteNonQuery();
                 }
             }
             Temizle();
             Listele();
+        }
+
+        private void FrmTedarikciler_Load(object sender, EventArgs e)
+        {
+
         }
 
         private void Sil()
@@ -154,9 +166,10 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Tedarikciler WHERE TedarikciID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_TedarikciSil", conn))
                     {
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@TedarikciID", seciliId);
                         cmd.ExecuteNonQuery();
                     }
                 }

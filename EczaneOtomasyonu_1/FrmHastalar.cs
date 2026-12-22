@@ -73,12 +73,17 @@ namespace EczaneOtomasyonu_1
         private void Listele()
         {
             using (SqlConnection conn = Baglanti.BaglantiGetir())
+            using (SqlCommand cmd = new SqlCommand("sp_HastaListele", conn))
             {
-                SqlDataAdapter da = new SqlDataAdapter(
-                    "SELECT HastaID, Ad, Soyad, TCNo, Telefon, SigortaTuru FROM Hastalar ORDER BY HastaID DESC", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgv.DataSource = dt;
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    if (dt.Columns.Contains("HastaID"))
+                        dt.DefaultView.Sort = "HastaID DESC";
+                    dgv.DataSource = dt;
+                }
             }
         }
 
@@ -164,14 +169,14 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(
-                        "INSERT INTO Hastalar (Ad, Soyad, TCNo, Telefon, SigortaTuru) VALUES (@ad, @soyad, @tc, @tel, @sigorta)", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_HastaEkle", conn))
                     {
-                        cmd.Parameters.AddWithValue("@ad", txtAd.Text.Trim());
-                        cmd.Parameters.AddWithValue("@soyad", txtSoyad.Text.Trim());
-                        cmd.Parameters.AddWithValue("@tc", tc);
-                        cmd.Parameters.AddWithValue("@tel", string.IsNullOrEmpty(telefon) ? (object)DBNull.Value : telefon);
-                        cmd.Parameters.AddWithValue("@sigorta", txtSigortaTuru.Text.Trim());
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@Ad", txtAd.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Soyad", txtSoyad.Text.Trim());
+                        cmd.Parameters.AddWithValue("@TCNo", tc);
+                        cmd.Parameters.AddWithValue("@SigortaTuru", txtSigortaTuru.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Telefon", string.IsNullOrEmpty(telefon) ? (object)DBNull.Value : telefon);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -196,15 +201,15 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(
-                        "UPDATE Hastalar SET Ad=@ad, Soyad=@soyad, TCNo=@tc, Telefon=@tel, SigortaTuru=@sigorta WHERE HastaID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_HastaGuncelle", conn))
                     {
-                        cmd.Parameters.AddWithValue("@ad", txtAd.Text.Trim());
-                        cmd.Parameters.AddWithValue("@soyad", txtSoyad.Text.Trim());
-                        cmd.Parameters.AddWithValue("@tc", tc);
-                        cmd.Parameters.AddWithValue("@tel", string.IsNullOrEmpty(telefon) ? (object)DBNull.Value : telefon);
-                        cmd.Parameters.AddWithValue("@sigorta", txtSigortaTuru.Text.Trim());
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@HastaID", seciliId);
+                        cmd.Parameters.AddWithValue("@Ad", txtAd.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Soyad", txtSoyad.Text.Trim());
+                        cmd.Parameters.AddWithValue("@TCNo", tc);
+                        cmd.Parameters.AddWithValue("@SigortaTuru", txtSigortaTuru.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Telefon", string.IsNullOrEmpty(telefon) ? (object)DBNull.Value : telefon);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -226,9 +231,10 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Hastalar WHERE HastaID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_HastaSil", conn))
                     {
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@HastaID", seciliId);
                         cmd.ExecuteNonQuery();
                     }
                 }

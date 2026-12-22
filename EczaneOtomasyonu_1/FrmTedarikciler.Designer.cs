@@ -37,7 +37,7 @@
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Name = "FrmTedarikciler";
             this.Text = "FrmTedarikciler";
-            
+            this.Load += new System.EventHandler(this.FrmTedarikciler_Load);
             this.ResumeLayout(false);
 
         }

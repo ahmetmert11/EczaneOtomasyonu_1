@@ -86,12 +86,17 @@ namespace EczaneOtomasyonu_1
         private void Listele()
         {
             using (SqlConnection conn = Baglanti.BaglantiGetir())
+            using (SqlCommand cmd = new SqlCommand("sp_ReceteListele", conn))
             {
-                SqlDataAdapter da = new SqlDataAdapter(
-                    "SELECT ReceteID, HastaID, ReceteNo, DoktorAdi, Tarih, AktifMi FROM Receteler ORDER BY ReceteID DESC", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgv.DataSource = dt;
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    if (dt.Columns.Contains("ReceteId"))
+                        dt.DefaultView.Sort = "ReceteId DESC";
+                    dgv.DataSource = dt;
+                }
             }
         }
 
@@ -118,14 +123,13 @@ namespace EczaneOtomasyonu_1
             using (SqlConnection conn = Baglanti.BaglantiGetir())
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand(
-                    "INSERT INTO Receteler (HastaID, ReceteNo, DoktorAdi, Tarih, AktifMi) VALUES (@hasta, @no, @doktor, @tarih, @aktif)", conn))
+                using (SqlCommand cmd = new SqlCommand("sp_ReceteEkle", conn))
                 {
-                    cmd.Parameters.AddWithValue("@hasta", string.IsNullOrWhiteSpace(txtHastaId.Text) ? (object)DBNull.Value : Convert.ToInt32(txtHastaId.Text));
-                    cmd.Parameters.AddWithValue("@no", txtReceteNo.Text.Trim());
-                    cmd.Parameters.AddWithValue("@doktor", txtDoktorAdi.Text.Trim());
-                    cmd.Parameters.AddWithValue("@tarih", dtpTarih.Value);
-                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@HastaID", string.IsNullOrWhiteSpace(txtHastaId.Text) ? (object)DBNull.Value : Convert.ToInt32(txtHastaId.Text));
+                    cmd.Parameters.AddWithValue("@ReceteNo", txtReceteNo.Text.Trim());
+                    cmd.Parameters.AddWithValue("@DoktorAdi", txtDoktorAdi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@Tarih", dtpTarih.Value);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -139,15 +143,14 @@ namespace EczaneOtomasyonu_1
             using (SqlConnection conn = Baglanti.BaglantiGetir())
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand(
-                    "UPDATE Receteler SET HastaID=@hasta, ReceteNo=@no, DoktorAdi=@doktor, Tarih=@tarih, AktifMi=@aktif WHERE ReceteID=@id", conn))
+                using (SqlCommand cmd = new SqlCommand("sp_ReceteGuncelle", conn))
                 {
-                    cmd.Parameters.AddWithValue("@hasta", string.IsNullOrWhiteSpace(txtHastaId.Text) ? (object)DBNull.Value : Convert.ToInt32(txtHastaId.Text));
-                    cmd.Parameters.AddWithValue("@no", txtReceteNo.Text.Trim());
-                    cmd.Parameters.AddWithValue("@doktor", txtDoktorAdi.Text.Trim());
-                    cmd.Parameters.AddWithValue("@tarih", dtpTarih.Value);
-                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
-                    cmd.Parameters.AddWithValue("@id", seciliId);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@ReceteId", seciliId);
+                    cmd.Parameters.AddWithValue("@HastaID", string.IsNullOrWhiteSpace(txtHastaId.Text) ? (object)DBNull.Value : Convert.ToInt32(txtHastaId.Text));
+                    cmd.Parameters.AddWithValue("@ReceteNo", txtReceteNo.Text.Trim());
+                    cmd.Parameters.AddWithValue("@DoktorAdi", txtDoktorAdi.Text.Trim());
+                    cmd.Parameters.AddWithValue("@Tarih", dtpTarih.Value);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -164,9 +167,10 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Receteler WHERE ReceteID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_ReceteSil", conn))
                     {
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@ReceteId", seciliId);
                         cmd.ExecuteNonQuery();
                     }
                 }

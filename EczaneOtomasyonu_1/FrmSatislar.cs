@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -17,6 +18,7 @@ namespace EczaneOtomasyonu_1
         private int seciliId = 0;
         private decimal _birimFiyat = 0m;
         private bool _yukleniyor = false;
+        private readonly Dictionary<int, decimal> _ilacFiyatlari = new Dictionary<int, decimal>();
 
         public FrmSatislar()
         {
@@ -134,11 +136,29 @@ namespace EczaneOtomasyonu_1
                 {
                     conn.Open();
 
-                    DataTable dtHasta = new DataTable();
-                    using (SqlDataAdapter da = new SqlDataAdapter(
-                        "SELECT HastaID, (Ad + ' ' + Soyad) AS AdSoyad FROM Hastalar ORDER BY Ad, Soyad", conn))
+                    DataTable dtHastaHam = new DataTable();
+                    using (SqlCommand cmd = new SqlCommand("sp_HastaListele", conn))
                     {
-                        da.Fill(dtHasta);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dtHastaHam);
+                        }
+                    }
+                    if (dtHastaHam.Columns.Contains("Ad") && dtHastaHam.Columns.Contains("Soyad"))
+                    {
+                        dtHastaHam.DefaultView.Sort = "Ad ASC, Soyad ASC";
+                        dtHastaHam = dtHastaHam.DefaultView.ToTable();
+                    }
+                    DataTable dtHasta = new DataTable();
+                    dtHasta.Columns.Add("HastaID", typeof(int));
+                    dtHasta.Columns.Add("AdSoyad", typeof(string));
+                    foreach (DataRow row in dtHastaHam.Rows)
+                    {
+                        DataRow yeni = dtHasta.NewRow();
+                        yeni["HastaID"] = row["HastaID"];
+                        yeni["AdSoyad"] = (row["Ad"]?.ToString() ?? "") + " " + (row["Soyad"]?.ToString() ?? "");
+                        dtHasta.Rows.Add(yeni);
                     }
                     DataRow bosHasta = dtHasta.NewRow();
                     bosHasta["HastaID"] = DBNull.Value;
@@ -149,31 +169,53 @@ namespace EczaneOtomasyonu_1
                     cmbHasta.DataSource = dtHasta;
 
                     DataTable dtRecete = new DataTable();
-                    using (SqlDataAdapter da = new SqlDataAdapter(
-                        "SELECT ReceteId AS ReceteID, ReceteNo FROM Receteler ORDER BY ReceteId DESC", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_ReceteListele", conn))
                     {
-                        da.Fill(dtRecete);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dtRecete);
+                        }
+                    }
+                    if (dtRecete.Columns.Contains("ReceteId"))
+                    {
+                        dtRecete.DefaultView.Sort = "ReceteId DESC";
+                        dtRecete = dtRecete.DefaultView.ToTable();
                     }
                     DataRow bosRecete = dtRecete.NewRow();
-                    bosRecete["ReceteID"] = DBNull.Value;
+                    bosRecete["ReceteId"] = DBNull.Value;
                     bosRecete["ReceteNo"] = "(Reçetesiz)";
                     dtRecete.Rows.InsertAt(bosRecete, 0);
                     cmbRecete.DisplayMember = "ReceteNo";
-                    cmbRecete.ValueMember = "ReceteID";
+                    cmbRecete.ValueMember = "ReceteId";
                     cmbRecete.DataSource = dtRecete;
 
                     DataTable dtIlac = new DataTable();
-                    using (SqlDataAdapter da = new SqlDataAdapter(
-                        "SELECT IlacId AS IlacID, IlacAdi FROM Ilaclar ORDER BY IlacAdi", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_IlacListele", conn))
                     {
-                        da.Fill(dtIlac);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dtIlac);
+                        }
+                    }
+                    if (dtIlac.Columns.Contains("IlacAdi"))
+                    {
+                        dtIlac.DefaultView.Sort = "IlacAdi ASC";
+                        dtIlac = dtIlac.DefaultView.ToTable();
+                    }
+                    _ilacFiyatlari.Clear();
+                    foreach (DataRow row in dtIlac.Rows)
+                    {
+                        if (row["IlacId"] != DBNull.Value && row["Fiyat"] != DBNull.Value)
+                            _ilacFiyatlari[Convert.ToInt32(row["IlacId"])] = Convert.ToDecimal(row["Fiyat"]);
                     }
                     DataRow bosIlac = dtIlac.NewRow();
-                    bosIlac["IlacID"] = DBNull.Value;
+                    bosIlac["IlacId"] = DBNull.Value;
                     bosIlac["IlacAdi"] = "(İlaç Seçiniz)";
                     dtIlac.Rows.InsertAt(bosIlac, 0);
                     cmbIlac.DisplayMember = "IlacAdi";
-                    cmbIlac.ValueMember = "IlacID";
+                    cmbIlac.ValueMember = "IlacId";
                     cmbIlac.DataSource = dtIlac;
                 }
             }
@@ -202,16 +244,7 @@ namespace EczaneOtomasyonu_1
 
             try
             {
-                using (SqlConnection conn = Baglanti.BaglantiGetir())
-                {
-                    conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("SELECT Fiyat FROM Ilaclar WHERE IlacID = @id", conn))
-                    {
-                        cmd.Parameters.AddWithValue("@id", ilacId);
-                        object sonuc = cmd.ExecuteScalar();
-                        _birimFiyat = (sonuc != null && sonuc != DBNull.Value) ? Convert.ToDecimal(sonuc) : 0m;
-                    }
-                }
+                _birimFiyat = _ilacFiyatlari.TryGetValue(ilacId, out decimal fiyat) ? fiyat : 0m;
                 txtBirimFiyat.Text = _birimFiyat.ToString("N2");
                 TutarHesapla();
             }
@@ -239,12 +272,17 @@ namespace EczaneOtomasyonu_1
         private void Listele()
         {
             using (SqlConnection conn = Baglanti.BaglantiGetir())
+            using (SqlCommand cmd = new SqlCommand("sp_SatisListele", conn))
             {
-                SqlDataAdapter da = new SqlDataAdapter(
-                    "SELECT SatisID, ReceteID, HastaID, ToplamTutar, OdemeTuru, SatisTarihi FROM Satislar ORDER BY SatisID DESC", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgv.DataSource = dt;
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    if (dt.Columns.Contains("SatisID"))
+                        dt.DefaultView.Sort = "SatisID DESC";
+                    dgv.DataSource = dt;
+                }
             }
         }
 
@@ -332,20 +370,49 @@ namespace EczaneOtomasyonu_1
                 return;
             }
             if (!TutarOku(out decimal tutar)) return;
+            bool ilacSecili = cmbIlac.SelectedValue != null && cmbIlac.SelectedValue != DBNull.Value;
+            object receteDegeri = ComboOpsiyonelDeger(cmbRecete);
             try
             {
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(
-                        "INSERT INTO Satislar (ReceteID, HastaID, ToplamTutar, OdemeTuru, SatisTarihi) VALUES (@recete, @hasta, @tutar, @odeme, @tarih)", conn))
+                    using (SqlTransaction tx = conn.BeginTransaction())
                     {
-                        cmd.Parameters.AddWithValue("@recete", ComboOpsiyonelDeger(cmbRecete));
-                        cmd.Parameters.AddWithValue("@hasta", cmbHasta.SelectedValue);
-                        cmd.Parameters.AddWithValue("@tutar", tutar);
-                        cmd.Parameters.AddWithValue("@odeme", cmbOdemeTuru.SelectedItem?.ToString() ?? "Nakit");
-                        cmd.Parameters.AddWithValue("@tarih", dtpSatisTarihi.Value);
-                        cmd.ExecuteNonQuery();
+                        try
+                        {
+                            using (SqlCommand cmd = new SqlCommand("sp_SatisEkle", conn, tx))
+                            {
+                                cmd.CommandType = CommandType.StoredProcedure;
+                                cmd.Parameters.AddWithValue("@ReceteID", receteDegeri);
+                                cmd.Parameters.AddWithValue("@HastaID", cmbHasta.SelectedValue);
+                                cmd.Parameters.AddWithValue("@ToplamTutar", tutar);
+                                cmd.Parameters.AddWithValue("@OdemeTuru", cmbOdemeTuru.SelectedItem?.ToString() ?? "Nakit");
+                                cmd.Parameters.AddWithValue("@SatisTarihi", dtpSatisTarihi.Value);
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            if (ilacSecili)
+                            {
+                                using (SqlCommand cmdDetay = new SqlCommand("sp_ReceteDetayEkle", conn, tx))
+                                {
+                                    cmdDetay.CommandType = CommandType.StoredProcedure;
+                                    cmdDetay.Parameters.AddWithValue("@ReceteID", receteDegeri);
+                                    cmdDetay.Parameters.AddWithValue("@IlacID", Convert.ToInt32(cmbIlac.SelectedValue));
+                                    cmdDetay.Parameters.AddWithValue("@Adet", Convert.ToInt32(numAdet.Value));
+                                    cmdDetay.Parameters.AddWithValue("@BirimFiyat", _birimFiyat);
+                                    cmdDetay.ExecuteNonQuery();
+                                }
+                            }
+
+                            tx.Commit();
+                        }
+                        catch
+                        {
+                            if (tx.Connection != null)
+                                tx.Rollback();
+                            throw;
+                        }
                     }
                 }
                 Temizle();
@@ -372,15 +439,15 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand(
-                        "UPDATE Satislar SET ReceteID=@recete, HastaID=@hasta, ToplamTutar=@tutar, OdemeTuru=@odeme, SatisTarihi=@tarih WHERE SatisID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_SatisGuncelle", conn))
                     {
-                        cmd.Parameters.AddWithValue("@recete", ComboOpsiyonelDeger(cmbRecete));
-                        cmd.Parameters.AddWithValue("@hasta", cmbHasta.SelectedValue);
-                        cmd.Parameters.AddWithValue("@tutar", tutar);
-                        cmd.Parameters.AddWithValue("@odeme", cmbOdemeTuru.SelectedItem?.ToString() ?? "Nakit");
-                        cmd.Parameters.AddWithValue("@tarih", dtpSatisTarihi.Value);
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@SatisID", seciliId);
+                        cmd.Parameters.AddWithValue("@ReceteID", ComboOpsiyonelDeger(cmbRecete));
+                        cmd.Parameters.AddWithValue("@HastaID", cmbHasta.SelectedValue);
+                        cmd.Parameters.AddWithValue("@ToplamTutar", tutar);
+                        cmd.Parameters.AddWithValue("@OdemeTuru", cmbOdemeTuru.SelectedItem?.ToString() ?? "Nakit");
+                        cmd.Parameters.AddWithValue("@SatisTarihi", dtpSatisTarihi.Value);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -402,9 +469,10 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Satislar WHERE SatisID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_SatisSil", conn))
                     {
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@SatisID", seciliId);
                         cmd.ExecuteNonQuery();
                     }
                 }

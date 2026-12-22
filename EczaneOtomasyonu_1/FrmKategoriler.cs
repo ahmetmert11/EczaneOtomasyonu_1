@@ -66,11 +66,17 @@ namespace EczaneOtomasyonu_1
         private void Listele()
         {
             using (SqlConnection conn = Baglanti.BaglantiGetir())
+            using (SqlCommand cmd = new SqlCommand("sp_KategoriListele", conn))
             {
-                SqlDataAdapter da = new SqlDataAdapter("SELECT KategoriID, KategoriAdi, AktifMi FROM Kategoriler ORDER BY KategoriID DESC", conn);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgv.DataSource = dt;
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    if (dt.Columns.Contains("KategoriID"))
+                        dt.DefaultView.Sort = "KategoriID DESC";
+                    dgv.DataSource = dt;
+                }
             }
         }
 
@@ -93,10 +99,10 @@ namespace EczaneOtomasyonu_1
             using (SqlConnection conn = Baglanti.BaglantiGetir())
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand("INSERT INTO Kategoriler (KategoriAdi, AktifMi) VALUES (@ad, @aktif)", conn))
+                using (SqlCommand cmd = new SqlCommand("sp_KategoriEkle", conn))
                 {
-                    cmd.Parameters.AddWithValue("@ad", txtKategoriAdi.Text.Trim());
-                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@KategoriAdi", txtKategoriAdi.Text.Trim());
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -110,11 +116,11 @@ namespace EczaneOtomasyonu_1
             using (SqlConnection conn = Baglanti.BaglantiGetir())
             {
                 conn.Open();
-                using (SqlCommand cmd = new SqlCommand("UPDATE Kategoriler SET KategoriAdi=@ad, AktifMi=@aktif WHERE KategoriID=@id", conn))
+                using (SqlCommand cmd = new SqlCommand("sp_KategoriGuncelle", conn))
                 {
-                    cmd.Parameters.AddWithValue("@ad", txtKategoriAdi.Text.Trim());
-                    cmd.Parameters.AddWithValue("@aktif", chkAktif.Checked);
-                    cmd.Parameters.AddWithValue("@id", seciliId);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@KategoriID", seciliId);
+                    cmd.Parameters.AddWithValue("@KategoriAdi", txtKategoriAdi.Text.Trim());
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -131,9 +137,10 @@ namespace EczaneOtomasyonu_1
                 using (SqlConnection conn = Baglanti.BaglantiGetir())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM Kategoriler WHERE KategoriID=@id", conn))
+                    using (SqlCommand cmd = new SqlCommand("sp_KategoriSil", conn))
                     {
-                        cmd.Parameters.AddWithValue("@id", seciliId);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@KategoriID", seciliId);
                         cmd.ExecuteNonQuery();
                     }
                 }
